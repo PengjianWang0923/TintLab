@@ -1,0 +1,43 @@
+{
+  "product": "tintlab-studio",
+  "protocol": 1,
+  "channel": "stable",
+  "repository": "PengjianWang0923/TintLab",
+  "version": "1.0.0",
+  "released": "2026-12-29",
+  "notes": [
+    "首次正式发行。单图、参考匹配、批量导出均可离线使用。",
+    "导入前检查照片尺寸，改进连续调色和大图导出时的资源回收。",
+    "新增手动检查更新，模型没有变化时直接复用本地文件。"
+  ],
+  "html": {
+    "bytes": 29185472,
+    "sha256": "455577535f3d1323f9ec180329e94bccd62c259dad5feec3c9a8be7fd09051dd"
+  },
+  "shell": {
+    "bytes": 551999,
+    "sha256": "5ab88331d29c6e7a9e2d61221e39dde7d270a3354c4d0dc2b03ee17ace327809"
+  },
+  "runtime": {
+    "vision": {
+      "bytes": 39834,
+      "sha256": "b39bcded387b69942a028ed63c4f12a6205a1c8ae6a0adbbcfb337d3fa75d6f3"
+    },
+    "wasm": {
+      "bytes": 2921754,
+      "sha256": "a3b078106c67cc1b1a5f87a023f126a88285d1e649e99e821a4d4c1039ae21e6"
+    },
+    "loader": {
+      "bytes": 49953,
+      "sha256": "ca6e29b5322313cd29a4456bfee2cfddf1c8eb4a27ef2b119a1cf18b6a22e317"
+    },
+    "skin": {
+      "bytes": 15129247,
+      "sha256": "0986a85bcaa92b071e02964f3307974ef6031e95581bfccacfb7056f383a21c5"
+    },
+    "face": {
+      "bytes": 3334088,
+      "sha256": "bcdf2b619d1f456fae6c9e72d377788d724828eeeb4b8b1fd813f3f918c77b31"
+    }
+  }
+}
