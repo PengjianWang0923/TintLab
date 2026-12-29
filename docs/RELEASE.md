@@ -1,6 +1,33 @@
 # 发布正式版
 
-## 首次发布
+[打开网页版](https://pengjianwang0923.github.io/TintLab/) · [使用指南](GUIDE.md) · [构建测试](TESTING.md)
+
+## 从源码构建
+
+在项目根目录使用 Node.js 22 或 24。运行时文件已随仓库提供，无须下载依赖。
+
+```sh
+node build.cjs --web
+node tests/site.cjs
+node tools/test.cjs
+node tools/package.cjs
+```
+
+- `dist/site/` 是网页版，入口是 `index.html`。使用本地服务器预览，不能直接双击打开这一版。
+- `dist/TintLab-Studio.html` 是可双击的离线版。`dist/package/` 有发行 ZIP 和校验文件。
+- `dist/updates/` 仅供离线版更新。不要把它作为 GitHub Pages 的首页。
+
+## 更新 GitHub Pages
+
+官方站点的发布源为 `gh-pages` 分支根目录。网页和离线安装包各自发布。修改 main 的 README 不会更新线上应用，发布离线包也不会改动已经上线的网页。
+
+1. 从需要发布的 main 提交重新构建，运行上述测试。用本地 HTTP 服务检查 `dist/site/`，确认可以导入、对比和导出。
+2. 在独立工作目录检出最新的 `gh-pages` 分支。把 `dist/site/` 中的 `index.html`、`version.json`、`.nojekyll` 和 `assets/` 复制到分支根目录。保留其他文件和旧版资源，避免已打开的页面失效。不要上传样片、浏览器测试目录或个人设置。
+3. 只提交这些静态文件，正常推送到 `gh-pages`。在 Actions 确认 **pages build and deployment** 成功。在公开链接点版本号检查更新并核对版本。
+
+网页版只从自己的站点读取版本信息和带校验值的程序组件。离线版从独立的 `tintlab-updates` 分支读取更新。两个版本都不向服务器发送照片和调色设置。
+
+## 首次发布离线版
 
 1. 用发布账号准备一个公开的 GitHub 仓库。推荐仓库名 `TintLab`，默认分支为 `main`。仓库根目录直接放置本项目的 README、LICENSE、src、runtime、tools 和其他文件。不要上传个人样片或只上传 ZIP。请保留隐藏的 `.github/workflows`。
 2. `release.json` 中的 `repository` 和 `upstream` 已设置为 `PengjianWang0923/TintLab`。衍生项目须将 `repository` 改为自己的公开仓库，修改下载链接，保留 `upstream` 原值，并在关于页、项目首页和每次发布说明中显著署名。

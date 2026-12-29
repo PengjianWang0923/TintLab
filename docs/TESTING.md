@@ -1,5 +1,11 @@
 # 测试与发布核对
 
+## 网页版
+
+在根目录执行 `node build.cjs --web` 和 `node tests/site.cjs`。自动检查网页入口大小、脚本语法、网络策略、版本信息和五个组件的校验值。程序会逐一核对网页和离线版的识别组件。
+
+另备 Chromium 和 playwright-core 后，运行 `node tests/site-ui.cjs`。测试会启动本机回环服务器，模拟组件损坏、重试、检查更新和手机布局。可加两张已获授权的本地样片，运行 `node tests/site-ui.cjs source.jpg reference.jpg`。测试只放行本机静态文件的 GET 请求，检查导入、导出 PNG 和断网后的参考匹配。
+
 ## 基础测试
 
 使用 Node.js 22 或 24。在项目根目录执行以下命令。不要求网络连接，也不含照片。
@@ -24,7 +30,7 @@ node tools/package.cjs
 
 需另备兼容的 Chromium 和 playwright-core。可用 CHROME_BIN 指定浏览器路径。在已构建的项目中运行 `node tests/update-ui.cjs`。支持带仓库地址的正式构建和未绑定的本地构建。该测试拦截所有外部请求，以本地数据模拟版本服务器，覆盖启动时不联网、发布地址、断网、校验失败、下载文件和手机布局。
 
-其他实拍测试使用你有权在本机处理的照片。不要把测试照片或生成的预览放进仓库。可选的 CIEDE2000 验证数据来自罗切斯特大学，来源见使用指南。
+其他实拍测试使用你有权在本机处理的照片。不要把测试照片或生成的预览放进仓库。可选的 CIEDE2000 验证数据来自罗切斯特大学，来源见[颜色原理](COLOR.md)。
 
     node tests/math.cjs ciede2000testdata.txt
     node tests/browser.cjs source.jpg reference.jpg

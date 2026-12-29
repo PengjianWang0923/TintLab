@@ -16,7 +16,8 @@ jobs:
           persist-credentials: false
       - name: Rebuild, test and verify the updater
         run: |
-          node build.cjs --repo="$GITHUB_REPOSITORY"
+          node build.cjs --web --repo="$GITHUB_REPOSITORY"
+          node tests/site.cjs
           node tools/test.cjs
           node tools/package.cjs
           cd dist/package

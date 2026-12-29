@@ -58,6 +58,10 @@ for(const [name,f] of Object.entries(includes))insert('/* '+name+' */',read('src
 insert('<!-- ICONS -->',read('vendor/icons.svg'));
 insert('<!-- LUCIDE -->',quote(read('vendor/Lucide-LICENSE.txt'))+'\n');
 const fields={VERSION:version,REPO:repository,DATE:released,LOCK:JSON.stringify(runtime),CONNECT:prefix,STAMP:'0'.repeat(64)};
+if(process.argv.includes('--web')){
+ if(!repository)throw Error('The web build needs a repository for its project and offline download links.');
+ require('./tools/site.cjs')({text,fields,read,sum,streams,runtime});
+}
 text=text.replace(/\{\{TL_([A-Z]+)\}\}/g,(_,field)=>{
  if(!Object.hasOwn(fields,field))throw Error('Unknown placeholder: '+field);
  return fields[field]

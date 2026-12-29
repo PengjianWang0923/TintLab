@@ -1,0 +1,45 @@
+<template id="webVersion">
+ <section id="siteCheck">
+  <div class="vTop"><svg width="42" height="42" viewBox="0 0 36 36" aria-hidden="true"><use href="#releaseLogo"/></svg><div><strong>TintLab Studio</strong><small>网页版 · v{{TL_VERSION}}</small></div></div>
+  <div class="updateResult" aria-live="polite"><h3 id="updateMessage">正在检查网页版</h3><p id="updateHint">只读取本站的版本信息。</p></div>
+  <div class="vControls"><button class="primary" id="updatePrimary">检查更新</button></div>
+  <div class="webLinks"><a href="https://github.com/{{TL_REPO}}/releases/latest" target="_blank" rel="noopener noreferrer">下载离线版 ↗</a><a href="https://github.com/{{TL_REPO}}" target="_blank" rel="noopener noreferrer">GitHub 项目 ↗</a></div>
+ </section>
+</template>
+<template id="guide">
+ <div class="productInfo"><div><strong>TintLab Studio</strong><small>网页版 · v{{TL_VERSION}}</small></div><button type="button" class="raised" id="guideUpdate">检查更新</button></div>
+ <div class="quickGuide webGuide">
+  <h3>第一张照片怎么调？</h3>
+  <ol class="guideSteps">
+   <li><strong>导入一张人像</strong><span>用已经调好光影的照片，先看「自然红润」。</span></li>
+   <li><strong>拖动对比线看脸和脖子</strong><span>肤色变化太大就降低「强度」。只想去偏色，打开「尽量保留原图明暗」。</span></li>
+   <li><strong>看蒙版，再导出</strong><span>重点看耳朵、手臂和衣服边缘。满意后点「导出」保存成片，或复制参数继续精修。</span></li>
+  </ol>
+  <button type="button" id="webStart" class="primary">选择照片</button>
+  <div id="guideSteps" hidden><button data-page="parts">选区与五官</button><button data-page="style">肤色调整</button><button data-page="guide">调色步骤</button></div>
+  <div class="webLinks"><a href="https://github.com/{{TL_REPO}}/blob/main/docs/GUIDE.md" target="_blank" rel="noopener noreferrer">完整使用指南 ↗</a><a href="https://github.com/{{TL_REPO}}/releases/latest" target="_blank" rel="noopener noreferrer">下载离线版 ↗</a></div>
+ </div>
+ <details><summary>参考匹配会把照片调暗吗？</summary>
+ <p>先选「参考匹配」，导入要调的照片，再点「添加参考图」。选「只借肤色」，保持「参考明暗」为 0%。这样主要借肤色，尽量保留原来的光影。</p>
+ <p>对着「看脸部 → 参考对比」核对。脸背光时可加一点「脸部补光」。只想少借一点颜色，试「轻柔借色」。</p></details>
+ <details><summary>脸和手颜色不一，或者灯光有颜色</summary>
+ <p>在「选区与五官」检查面部、身体和「局部偏色」。只调偏色区域时，先点「查看偏色范围」，确认没有选到衣服。</p>
+ <p>夕阳、舞台灯下想留下现场光，可以增加环境色保留程度。整张显得灰暗时试「白里透红」，调整过重时试「原生质感」。</p>
+ <p>眉周、耳周、眼白、唇色和牙齿可点开检查。有些部位会显示「保留」，表示这一处没单独改色。</p></details>
+ <details><summary>皮肤漏选了，或选到了背景</summary>
+ <p>点「蒙版」看全身。绿色是选中的皮肤。「筛选后」显示实际参与调整的范围，已经选中也可能只改一点。</p>
+ <p>点「编辑皮肤」。漏选就从皮肤上点「智能补选」，多选就从背景上用「智能擦除」。它们会跟随起笔的颜色。遇到同色衣服，改用小号「普通笔」或「橡皮」。</p>
+ <p>选「边缘检查 → 黑白蒙版」。白色选中，黑色排除，灰色表示部分选中。检查完点「完成选区」。</p></details>
+ <details><summary>怎样把参数填到像素蛋糕？</summary>
+ <p>选择「标准 · 像素蛋糕手填」，打开「调色步骤 → 快捷」。在像素蛋糕打开同一张底图，进入「局部调色 → 所有人」。照卡片建立全部皮肤，或分开建立面部和身体，两种选法不要叠加。</p>
+ <p>只有卡片提示「减去」时才需要「编辑蒙版 → 减去 → 亮度范围」。左、右两对数值分别对应滑条两端。再填曝光、RGB 总曲线和可选颜色，可选颜色用「相对」。</p>
+ <p>点「小窗」可对照填写。软件间的选区和曲线有差异，成片可用「复核像素蛋糕成片」比对。</p></details>
+ <details><summary>如何批量出片或分享前后对比？</summary>
+ <p>点「批量 → 加照片」，按这组照片重新选风格和导出内容。每张单独计算，不复制单张的手绘选区。可「试调本张」，也可直接「开始导出」。首次默认出原尺寸 JPEG、CSV 和逐张 TXT。</p>
+ <p>单张分享选「导出 → 前后对比图」，移动取景，按需改写说明。普通成片没有对比图上的文字和标志。</p></details>
+ <details><summary>手机操作和电脑快捷键</summary>
+ <p>手机上双指缩放或移动照片。再点一次当前栏目可收起工具，点小箭头展开更多设置。微信内置浏览器保存不顺时，可用系统浏览器打开。</p>
+ <p>电脑按住空格看原图，F 适应画面，L 看蒙版，M 编辑皮肤。用 [ 和 ] 改笔刷大小，按住 Alt 临时切换补选和擦除，Ctrl / ⌘ + Z 撤销。</p></details>
+ <details><summary>照片会上传吗？刷新后还能继续吗？</summary>
+ <p>网页只从本站加载程序、识别组件和版本信息。原图、参考图、选区与调色参数留在浏览器内。刷新或关闭前先导出，页面不会保存你的编辑进度。</p>
+ <p>支持单帧 JPEG、PNG、WebP。建议用 sRGB。预览和选区最长边 1800 像素，成片可按原尺寸导出，不保留原始 EXIF。自动识别需要支持 WebAssembly SIMD、WebGL 2 的现代浏览器。</p></details>
