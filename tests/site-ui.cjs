@@ -67,6 +67,28 @@ const server=http.createServer((req,res)=>{
    assert.equal(await p.inputValue('#follow'),'0');assert.equal(requests.length,mark);
    console.log('PASS local recognition, PNG and disconnected reference mode with no photo requests')
   }
+  await p.context().setOffline(false);
+  await p.addInitScript(()=>{
+   const original=HTMLCanvasElement.prototype.getContext;
+   HTMLCanvasElement.prototype.getContext=function(type,...args){
+    return type.includes('webgl')?null:original.call(this,type,...args)
+   }
+  });
+  const mark=requests.length;
+  await p.goto(url);
+  assert.match(await p.innerText('#webText'),/WebGL/);
+  assert(await p.isDisabled('#batch'));
+  if(photos.length){
+   await p.setInputFiles('#upload',photos[0]);
+   await p.locator('#wait').waitFor({state:'hidden',timeout:40000});
+   await p.waitForSelector('#plainPaint[aria-pressed=true]');
+   const area=await p.locator('#view').boundingBox();
+   await p.mouse.click(area.x+area.width/2,area.y+area.height/2);
+   await p.waitForSelector('#undo:enabled');
+   await snap('manual')
+  }
+  assert.deepEqual(requests.slice(mark),['']);
+  console.log('PASS manual fallback without WebGL or model requests');
   assert.deepEqual(errors,[]);
   console.log('PASS project path, component verification & retry, version, responsive guide, local-only GETs')
  }finally{await browser.close()}

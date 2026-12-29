@@ -4,7 +4,7 @@
 
 在根目录执行 `node build.cjs --web` 和 `node tests/site.cjs`。自动检查网页入口大小、脚本语法、网络策略、版本信息和五个组件的校验值。程序会逐一核对网页和离线版的识别组件。
 
-另备 Chromium 和 playwright-core 后，运行 `node tests/site-ui.cjs`。测试会启动本机回环服务器，模拟组件损坏、重试、检查更新和手机布局。可加两张已获授权的本地样片，运行 `node tests/site-ui.cjs source.jpg reference.jpg`。测试只放行本机静态文件的 GET 请求，检查导入、导出 PNG 和断网后的参考匹配。
+另备 Chromium 和 playwright-core 后，运行 `node tests/site-ui.cjs`。测试会启动本机回环服务器，模拟组件损坏和重试，检查版本更新、手机布局和缺少 WebGL 时的手动选区。可加两张已获授权的本地样片，运行 `node tests/site-ui.cjs source.jpg reference.jpg`。测试只放行本机静态文件的 GET 请求，检查导入、导出 PNG 和断网后的参考匹配。
 
 ## 基础测试
 

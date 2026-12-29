@@ -7,14 +7,34 @@ const TLWeb=(()=>{
  const loaded=new Map(),done=new Set(),pending=new Map(),failed=new Set();
  const line=document.querySelector('#webText'),retry=document.querySelector('#webRetry');
  const box=document.querySelector('#webLoading'),busy=document.querySelector('#webBusy');
- let unsupported=false;
+ let reason='';
+ function support(){
+  if(!globalThis.crypto?.subtle||!globalThis.DecompressionStream||!globalThis.WebAssembly)
+   return '请使用新版浏览器，或手动选区';
+  try{
+   const probe=document.createElement('canvas');probe.width=probe.height=1;
+   const gl=probe.getContext('webgl2')||probe.getContext('webgl');
+   if(gl){
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return ''
+   }
+  }catch{}
+  return '当前浏览器未启用 WebGL，可手动选区'
+ }
+ function fallback(message){
+  reason=message;
+  const intro=document.querySelector('#intro'),button=document.querySelector('#batch');
+  intro.textContent='选择照片后，用画笔涂出皮肤';
+  button.disabled=true;button.title='批量处理需要自动识别，建议在支持 WebGL 的浏览器打开';
+  render()
+ }
  function render(){
-  const ready=done.size===count,problem=failed.size>0;
+  const ready=done.size===count&&!reason,problem=failed.size>0;
   const progress=Math.min(99,Math.floor([...loaded.values()].reduce((a,b)=>a+b,0)/total*100));
-  const msg=unsupported?'当前浏览器不支持自动识别，可手动选区':problem?'识别组件未加载完整':ready?'识别组件已就绪':'加载识别组件 '+progress+'%  ·  约 '+Math.ceil(total/1048576)+' MB';
+  const msg=reason||(problem?'识别组件未加载完整':ready?'识别组件已就绪':'加载识别组件 '+progress+'%  ·  约 '+Math.ceil(total/1048576)+' MB');
   line.textContent=msg;busy.textContent=msg;
-  box.hidden=ready;busy.hidden=ready;retry.hidden=!problem||unsupported;
-  box.classList.toggle('webProblem',problem);
+  box.hidden=ready;busy.hidden=ready;retry.hidden=!problem||!!reason;
+  box.classList.toggle('webProblem',problem||!!reason);
  }
  async function download(id,meta){
   const ac=new AbortController();let timer;
@@ -42,9 +62,7 @@ const TLWeb=(()=>{
  }
  async function unpack(id){
   if(!Object.hasOwn(sources,id))throw Error('Unknown component');
-  if(!globalThis.crypto?.subtle||!globalThis.DecompressionStream||!globalThis.WebAssembly){
-   unsupported=true;failed.add(id);render();throw Error('Use a current browser and HTTPS')
-  }
+  if(reason)throw Error(reason);
   if(!pending.has(id)){
    const request=download(id,sources[id]).catch(err=>{
     pending.delete(id);loaded.delete(id);failed.add(id);render();throw err
@@ -58,8 +76,13 @@ const TLWeb=(()=>{
   return bytes
  }
  function start(warmup){
+  const blocked=support();
+  if(blocked){fallback(blocked);return}
   retry.onclick=()=>{retry.hidden=true;line.textContent='正在重试…';warmup()};
   warmup()
  }
- return Object.freeze({start,unpack});
+ function initFailed(){
+  if(!reason&&!failed.size)fallback('自动识别启动失败，可手动选区')
+ }
+ return Object.freeze({start,unpack,initFailed,get manual(){return !!reason}});
 })();

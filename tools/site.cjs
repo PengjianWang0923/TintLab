@@ -46,6 +46,10 @@ module.exports=function site({text,fields,read,sum,streams,runtime}){
  replace(read('src/update-ui.js'),web('updates.js'));
  section('async function unpack(id){','function canvas(w,h)',"const unpack=id=>TLWeb.unpack(id);\n");
  replace("if('requestIdleCallback' in window)requestIdleCallback(()=>Vision.warmup(),{timeout:1450});","TLWeb.start(Vision.warmup);");
+ replace("task.catch(()=>{task=null})","task.catch(()=>{task=null;TLWeb.initFailed()})");
+ replace('if(files.length>2||files.length===2&&!match){batchDialog(files);return}',"if(files.length>2||files.length===2&&!match){if(TLWeb.manual){toast('当前浏览器只能手动选区，请一次选择一张照片。');return}batchDialog(files);return}");
+ replace('const {w,h,data}=img,s=shrink(img.canvas,640);',"const {w,h,data}=img;if(TLWeb.manual)return {face:new Uint8Array(w*h),body:new Uint8Array(w*h),count:0,manual:true,failedAt:'init',landmarkOK:false};const s=shrink(img.canvas,640);");
+ replace("if(one.manual||two?.manual)toast(","if(TLWeb.manual){$('plainPaint').click();toast('用普通笔涂出皮肤，橡皮擦去多选处，然后点「完成选区」。',6500)}else if(one.manual||two?.manual)toast(");
  replace("const [code,loader,wasm,model]=await Promise.all(['vision','loader','wasm','skin'].map(unpack));","const [code,loader,wasm,model,faceModel]=await Promise.all(['vision','loader','wasm','skin','face'].map(unpack));");
  replace("modelAssetBuffer:await unpack('face')","modelAssetBuffer:faceModel");
  replace('自动识别没能启动。请用电脑上的 Chrome 或 Edge 打开完整的离线文件。','自动识别未启动。可用画笔手动选区，或检查网络后重新导入。');
