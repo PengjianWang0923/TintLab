@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src blob: {{TL_CONNECT}}; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="tintlab-build" content="{{TL_STAMP}}">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>TintLab Studio {{TL_VERSION}} · 肤色校准工作室</title>
+<style><!-- FILE:theme.css -->
+<!-- FILE:studio.css -->
+<!-- FILE:compare.css -->
+<!-- FILE:workspace.css -->
+<!-- FILE:batch.css -->
+<!-- FILE:update.css --></style></head>
+<body>
+<svg id="sheet" width="0" height="0" aria-hidden="true"><defs><symbol id="releaseLogo" viewBox="0 0 36 36"><path fill="#FFDAB7" d="M18 1a17 17 0 1 0 0 34a17 17 0 1 0 0-34Z"/><path fill="#F39A7D" d="M1 18A17 17 0 0 0 30 30L6 6A17 17 0 0 0 1 18Z"/><path fill="#B5534A" d="M18 35c5 0 9-2 12-5L18 18 6 30c3 3 7 5 12 5Z"/><circle cx="18" cy="18" r="7.75" fill="#191A1E"/><circle cx="28" cy="8" r="3.4" fill="#fff4e1"/></symbol><!-- ICONS --><symbol id="s-ear" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 15 4l-3 3c-.8 1-.7 4.8-5 4.8a4.1 4.1 0 0 1-4-3.6M8 10a4 4 0 1 1 8 0M9 10c1 0 2.6 1.1 2.6 2.8S10 15 10 15"/></symbol>
+<symbol id="s-lips" viewBox="0 0 24 24"><path d="M2 12c5-3 6-8 10-5 4-3 5 2 10 5-5 10-15 10-20 0Z M2 12c3 1 7-2 10 0 3-2 7 1 10 0"/></symbol>
+<symbol id="s-tooth" viewBox="0 0 24 24"><path d="M8 3Q1 2 4 11c1 2 0 10 4 10 2 0 1-7 4-7s2 7 4 7c4 0 3-8 4-10q3-9-4-8c-3 0-4 2-8 0Z M8 3q3 2 5 2"/></symbol></defs></svg>
+<header>
+ <div class="brand"><svg class="logo" width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path fill="#FFDAB7" d="M18 1a17 17 0 1 0 0 34a17 17 0 1 0 0-34Z"/><path fill="#F39A7D" d="M1 18A17 17 0 0 0 30 30L6 6A17 17 0 0 0 1 18Z"/><path fill="#B5534A" d="M18 35c5 0 9-2 12-5L18 18 6 30c3 3 7 5 12 5Z"/><circle cx="18" cy="18" r="7.75" fill="#191A1E"/><circle cx="28" cy="8" r="3.4" fill="#fff4e1"/></svg>TintLab<button class="badge" title="检查更新" aria-label="检查更新，当前正式版 {{TL_VERSION}}" id="checkUpdates">v{{TL_VERSION}}<i data-i="rotate-ccw"></i><em>检查更新</em></button></div>
+ <div class="modes group"><button id="single" aria-label="单图优化" class="on"><i data-i="scan-face"></i><b>单图<span>优化</span></b></button><button id="match" aria-label="参考匹配"><i data-i="images"></i><b>参考<span>匹配</span></b></button></div>
+ <div class="headActions"><button class="plain" id="help" aria-label="使用指南" title="使用指南"><i data-i="circle-help"></i><span>指南</span></button><button class="plain" id="batch" title="批量处理" aria-label="批量处理"><i data-i="images"></i>批量</button><button class="raised" id="open" aria-label="导入照片"><i data-i="image-plus"></i><b>导入<span>照片</span></b></button></div>
+</header>
+<main>
+ <section class="studio">
+  <div id="film" hidden>
+   <button id="showSrc" class="file selected"><img alt="" id="srcThumb"><b id="srcLabel">待调照片</b></button>
+   <span id="resolution" class="dim mono"></span>
+   <i id="direction" data-i="arrow-left" hidden></i>
+   <button id="showRef" class="file" hidden><img alt="" id="refThumb" hidden><i data-i="plus" id="refPlus"></i><b id="refLabel">添加参考图</b></button>
+   <button class="iconBtn" id="swapRef" title="更换参考图" hidden><i data-i="replace"></i></button>
+   <div class="push"></div>
+   <button class="iconBtn" id="resetView" title="适应画面（F）"><i data-i="maximize"></i></button>
+   <button class="iconBtn" id="zoomOut" title="缩小"><i data-i="minus"></i></button><button id="zoom" class="mono" title="切换实际像素与适应画面">100%</button><button class="iconBtn" id="zoomIn" title="放大"><i data-i="plus"></i></button>
+   <button class="iconBtn" id="closePic" title="清空照片，释放内存"><i data-i="x"></i></button>
+  </div>
+  <div id="stage">
+   <div id="welcome">
+    <div id="dropzone" tabindex="0" role="button" aria-label="点击或拖入人像照片">
+     <svg viewBox="0 0 360 186" id="art" aria-hidden="true">
+      <defs>
+       <linearGradient id="A" x1=".15" y1="0" x2=".95" y2=".85"><stop stop-color="#ffd9b7"/><stop offset=".49" stop-color="#eb9d86"/><stop offset="1" stop-color="#803f49"/></linearGradient>
+       <linearGradient id="B" x1="0" y1="0" x2=".5" y2=".95"><stop stop-color="#ffedd3"/><stop offset=".47" stop-color="#ffbf97"/><stop offset="1" stop-color="#ca615a"/></linearGradient>
+       <linearGradient id="C" x1=".1" y1=".3" x2=".9" y2=".7"><stop stop-color="#ffac88"/><stop offset="1" stop-color="#793746"/></linearGradient>
+       <radialGradient id="D"><stop stop-color="#ff9170" stop-opacity=".18"/><stop offset="1" stop-color="#ff9170" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse cx="180" cy="95" rx="159" ry="90" fill="url(#D)"/>
+      <g fill="none" stroke="#d8a489" stroke-opacity=".33"><circle cx="180" cy="93" r="86" stroke-dasharray="1 6"/><path d="M19 93h322M180 3v180" stroke-dasharray="3 5"/></g>
+      <g transform="translate(180 93) rotate(-32)">
+       <circle r="67" fill="url(#A)"/><path d="M-67 0a67 67 0 0 0 134 0Z" fill="url(#C)"/>
+       <path d="M-48-47A67 67 0 0 1 48 47Z" fill="url(#B)"/>
+       <path d="M-67 0H0l48 47A67 67 0 0 1-67 0Z" fill="#8d4048" opacity=".5"/>
+       <circle r="37" fill="#301e25" opacity=".42"/><circle r="32" fill="url(#B)" transform="rotate(120)"/>
+       <g fill="none" stroke="#ffe9cc" stroke-width=".8" stroke-opacity=".76"><ellipse rx="118" ry="43"/><circle r="75" stroke-opacity=".23"/></g>
+       <circle cx="116" cy="8" r="4" fill="#f6b194"/><circle cx="-103" cy="-21" r="3" fill="#ffdeb9"/>
+      </g>
+      <path fill="none" stroke="#f8d8c2" stroke-width="1.2" d="M180 84v18m-9-9h18M61 49v-9h9m0 106h-9v-9m238 0v9h-9m0-106h9v9"/>
+     </svg>
+     <h1>拖入一张人像照片</h1>
+     <p id="intro">自动识别全身皮肤，计算局部调色参数</p>
+     <span class="primary cta"><i data-i="folder-open"></i>选择照片</span>
+     <small>JPEG &nbsp; / &nbsp; PNG &nbsp; / &nbsp; WebP<span>·</span> 也可以粘贴图片</small>
+    </div>
+    <div class="privacy"><i data-i="lock-keyhole"></i>本地修图，照片不上传</div>
+   </div>
+   <canvas id="view" hidden></canvas>
+   <div id="maskBar" class="floating" role="group" aria-label="编辑皮肤蒙版" hidden>
+    <div class="penTools">
+     <button class="plain" id="move" aria-label="移动画面" title="移动画面"><i data-i="hand"></i></button>
+     <button class="plain" id="paint" title="点漏选处或沿皮肤拖动"><i data-i="focus"></i>智能补选</button>
+     <button class="plain" id="smartErase" title="从多选处起笔，只擦相连的近似颜色"><i data-i="eraser"></i>智能擦除</button>
+     <button class="plain" id="plainPaint" title="直接选中涂过的位置"><i data-i="brush"></i>普通笔</button>
+     <button class="plain" id="erase" title="直接擦掉涂过的位置">橡皮</button>
+     <button class="plain" id="edgeCheck" title="检查轮廓、黑白蒙版或换底查看" aria-pressed="false"><i data-i="contrast"></i>边缘检查</button>
+    </div>
+    <div class="penAdjust">
+     <select id="brushZone" aria-label="补选区域" title="新选中的皮肤归到哪里"><option value="-1">自动</option><option value="0">面部</option><option value="1">身体</option></select>
+     <select id="penRange" aria-label="跟随颜色的范围" title="相近色范围。越窄越贴边，越宽越容易覆盖明暗变化"><option value="0.66">精细</option><option value="1" selected>标准</option><option value="1.45">宽松</option></select>
+     <label id="brushScale" title="画笔大小"><input id="brushSize" type="range" min="3" max="155" value="40" aria-label="画笔直径"><output id="brushNumber" for="brushSize">40</output></label>
+     <button id="undo" class="plain" title="撤销一笔" aria-label="撤销一笔"><i data-i="undo-2"></i></button>
+     <button id="redo" class="plain" title="重做一笔" aria-label="重做一笔"><i data-i="undo-2"></i></button>
+     <button id="restore" class="plain" title="恢复自动选区" aria-label="恢复自动选区"><i data-i="rotate-ccw"></i></button>
+    </div>
+   </div>
+   <div id="notices" hidden></div>
+   <div id="computing" hidden role="status"><span></span>正在更新效果</div>
+   <div id="lensBar" class="group" hidden>
+     <select id="maskFilter" aria-label="查看皮肤部位"><option value="-1">全身</option><option value="0">面部</option><option value="1">身体</option></select>
+     <button id="showSkin" class="on">皮肤选区</button><button id="showKeep">筛选后</button><button id="showDrop">已减去</button><button id="showBW" aria-label="黑白显示" title="以黑白查看当前蒙版">黑白</button>
+   </div>
+   <div id="dropping" hidden>松开以导入照片</div>
+  </div>
+  <div id="matchStrip" hidden>
+   <div class="lightTitle"><span id="lightTag">原片明暗</span></div>
+   <div id="matchNumbers" aria-label="原图和效果的皮肤亮度" title="同一张照片在调色前后的皮肤亮度中位数"></div>
+   <button id="faceCheck" title="在相同比例下对比脸部"><i data-i="scan-face"></i>看脸部</button>
+  </div>
+  <div id="toolbar" hidden>
+   <div id="read" class="mono"></div>
+   <div class="group" id="views"><button data-view="before">原图</button><button class="on" data-view="split"><i data-i="columns-2"></i>对比</button><button data-view="after">效果</button><button data-view="lum" title="查看全身皮肤及筛选范围（L）" id="lumView">蒙版</button><button id="paired" data-view="pair" hidden>参考并排</button></div>
+   <button id="mask" class="plain"><i data-i="scan"></i>查看选区</button>
+  </div>
+  <div id="deck" hidden>
+   <div class="row" id="deckHead">
+    <div class="deckTabs"><button id="tabRange" class="active">亮度范围</button><button id="tabLab">肤色样本</button></div>
+    <div class="row"><span id="keepRatio"></span><button id="editCut" class="plain mini"><i data-i="sliders-horizontal"></i>微调范围</button><button id="diagnose" class="plain mini"><i data-i="chart-no-axes-column"></i>分析详情</button></div>
+   </div>
+   <div id="rangeView">
+    <div id="hist"></div><div id="cursorMark" hidden></div>
+    <div class="rangeAxis"><span>0　暗</span><span>25</span><span>50</span><span>75</span><span>亮　100</span></div>
+   </div>
+   <div id="dataStrip" hidden></div>
+  </div>
+ </section>
+ <aside aria-label="调色工具">
+  <div class="workNav">
+   <div class="workTabs" role="tablist" aria-label="编辑工具"><button role="tab" id="tab-parts" aria-controls="pane-parts" data-pane="parts"><i data-i="scan-face"></i>选区与五官</button><button role="tab" id="tab-style" aria-controls="pane-style" data-pane="style"><i data-i="sliders-horizontal"></i>肤色调整</button><button role="tab" id="tab-guide" aria-controls="pane-guide" data-pane="guide"><i data-i="clipboard-check"></i>调色步骤</button></div>
+   <button id="panelSize" aria-label="展开工具面板" title="展开工具面板"><i data-i="chevron-right"></i></button>
+  </div>
+  <div id="scroll">
+   <div id="pane-parts" role="tabpanel" aria-labelledby="tab-parts">
+    <div id="regionIntro" class="statusLine" hidden></div>
+    <section class="regionBlock">
+     <div class="row partHead"><h2>皮肤选区</h2><button id="editSkin" class="plain"><i data-i="brush"></i><span>编辑皮肤</span></button></div>
+     <div class="groupList">
+      <div class="part" id="row-skin"><button class="partMain" id="skinInspect" data-part="skin" aria-label="查看面部与身体"><span class="partThumb"><i data-i="scan-face"></i><canvas hidden id="crop-skin" width="116" height="116"></canvas></span><span class="partCopy"><strong>面部与身体</strong><span id="hint-skin"></span></span><i data-i="chevron-right"></i></button></div>
+      <div class="fineAreas">
+       <div class="part" id="row-brow"><button class="partMain" id="browInspect" data-part="brow" aria-label="查看眉周、发际线与唇周"><span class="partThumb"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9Q10 2 22 7M3 15Q11 7 21 15M5 16Q12 21 19 16M10 13a2.3 2.3 0 1 0 4.5 0"/></svg><canvas hidden id="crop-brow" width="116" height="116"></canvas></span><span class="partCopy"><strong>眉周与发际线</strong><span id="hint-brow"></span></span><i data-i="chevron-right"></i></button></div>
+       <div class="part" id="row-detail"><button class="partMain" id="spotNotice" data-part="detail" aria-label="查看耳朵与下颌"><span class="partThumb"><i data-i="ear"></i><canvas hidden id="crop-detail" width="116" height="116"></canvas></span><span class="partCopy"><strong>耳朵与下颌</strong><span id="hint-detail"></span></span><i data-i="chevron-right"></i></button></div>
+      </div>
+     </div>
+    </section>
+    <section class="regionBlock">
+     <div class="row partHead"><h2>五官校色</h2><span class="muted" id="partHelp">点部位看细节</span></div>
+     <div class="groupList">
+      <div class="part" id="row-eye"><button class="partMain" id="eyeInspect" data-part="eye" aria-label="查看眼白"><span class="partThumb"><i data-i="eye"></i><canvas hidden id="crop-eye" width="116" height="116"></canvas></span><span class="partCopy"><strong>眼白</strong><span id="hint-eye"></span></span><i data-i="chevron-right"></i></button><div class="partSwitch"><label class="flip" id="flip-eye"><input role="switch" type="checkbox" checked aria-label="眼白校色" id="eyeOn"><span></span></label><span class="unavailable" id="skip-eye" hidden>保留</span></div></div>
+      <div class="part" id="row-lip"><button class="partMain" id="oralInspect" data-part="lip" aria-label="查看嘴唇"><span class="partThumb"><i data-i="lips"></i><canvas hidden id="crop-lip" width="116" height="116"></canvas></span><span class="partCopy"><strong>嘴唇</strong><span id="hint-lip"></span></span><i data-i="chevron-right"></i></button><div class="partSwitch"><label class="flip" id="flip-lip"><input role="switch" type="checkbox" checked aria-label="嘴唇校色" id="lipOn"><span></span></label><span class="unavailable" id="skip-lip" hidden>保留</span></div></div>
+      <div class="part" id="row-teeth"><button class="partMain" id="teethInspect" data-part="teeth" aria-label="查看牙齿"><span class="partThumb"><i data-i="tooth"></i><canvas hidden id="crop-teeth" width="116" height="116"></canvas></span><span class="partCopy"><strong>牙齿</strong><span id="hint-teeth"></span></span><i data-i="chevron-right"></i></button><div class="partSwitch"><label class="flip" id="flip-teeth"><input role="switch" type="checkbox" checked aria-label="牙齿校色" id="toothOn"><span></span></label><span class="unavailable" id="skip-teeth" hidden>保留</span></div></div>
+     </div>
+     <input type="hidden" value="75" id="lipStrength"><input type="hidden" value="35" id="toothStrength"><input type="hidden" value="40" id="eyeStrength">
+    </section>
+    <section class="regionBlock" id="fieldPanel" hidden>
+     <div class="row partHead"><h2>局部偏色</h2><label class="flip"><input type="checkbox" role="switch" aria-label="自动修正局部偏色" id="autoField" checked><span></span></label></div>
+     <div id="fieldSummary" class="note"></div>
+     <div id="fieldLayers"></div>
+     <label id="fieldSlide" class="control liftControl">修正强度<input type="range" id="fieldPower" min="0" max="100" step="5" value="100"><output class="mono" id="fieldPowerOut">100%</output></label>
+     <button class="mini" id="showField">查看偏色范围</button>
+    </section>
+    <section class="regionBlock options">
+     <div class="row partHead"><h2>皮肤蒙版设置</h2><button class="plain" id="seeSkin"><i data-i="eye"></i>看蒙版</button></div>
+     <div class="row option"><label for="scope">脸和身体</label><select id="scope" aria-label="参数分区"><option value="auto">自动分区</option><option value="all">全部皮肤</option><option value="dual">脸身分开</option></select></div>
+     <div class="row option"><label for="rangeMode">亮度范围</label><select id="rangeMode"><option value="auto">自动比较</option><option value="force">优先用亮度范围</option><option value="off">仅皮肤蒙版</option></select></div>
+     <div id="rangeSummary" hidden></div>
+     <div id="maskZones" class="group" hidden aria-label="设置当前调色分区"><button data-z="0">面部参数</button><button data-z="1">身体参数</button></div>
+     <div class="row option"><label for="channel">蒙版类型</label><select id="channel" aria-describedby="channelHelp"><option value="none">标准 · 像素蛋糕手填</option><option value="r">红通道 · 网页导出</option><option value="g">绿通道 · 网页导出</option></select></div>
+     <p id="channelHelp" class="note"></p>
+     <button id="toStandard" class="mini" hidden>切回标准，重算手填参数</button>
+
+     <div id="mobileData"></div>
+    </section>
+   </div>
+   <div id="pane-style" role="tabpanel" aria-labelledby="tab-style" hidden>
+    <section class="regionBlock">
+     <div class="row partHead"><h2>肤色风格</h2><button id="defaults" class="plain" title="重置调色、五官和蒙版设置，保留手工选区"><i data-i="rotate-ccw"></i>重置参数</button></div>
+     <div id="looks" class="group"></div>
+
+     <div id="ranges"></div>
+     <label id="lockRow" class="check"><span>尽量保留原图明暗</span><span class="flip"><input type="checkbox" role="switch" id="lockL" aria-describedby="lightHelp"><span></span></span></label>
+     <p id="lightHelp" class="note"></p>
+    </section>
+    <section id="naturalRow" class="regionBlock">
+     <label class="check"><span>自然肤色保护</span><span class="flip"><input type="checkbox" role="switch" id="stayNatural" checked><span></span></span></label>
+     <div class="note" id="naturalStatus">默认风格下，肤色自然的区域保留原样。</div>
+    </section>
+    <section id="sceneOptions" class="regionBlock">
+     <div class="row partHead"><h2><label for="castMode">环境色保护</label></h2><select id="castMode"><option value="auto">自动判断</option><option value="keep">保留环境色</option><option value="off">关闭</option></select></div>
+     <div id="castMsg" hidden></div>
+     <div id="castAdjust" hidden><label class="control liftControl">保留程度<input id="retain" type="range" min="0" max="100" value="60" step="5"><output class="mono" id="retainOut">60%</output></label>
+     <p class="note">往左减轻偏色，往右多留一点现场的光。</p></div>
+    </section>
+    <section class="regionBlock" id="borrow" hidden>
+     <div class="row partHead"><h2>参考图明暗</h2></div><div id="refControls" hidden>
+     <div id="matchHint"></div>
+     <label class="control liftControl">脸部补光<input type="range" min="0" max="6" step=".5" id="faceLift"><output class="mono" id="faceLiftOut"></output></label>
+    </div>
+    <div id="referenceLight" hidden>
+      <label class="control liftControl">参考明暗<input type="range" min="0" max="100" step="5" value="0" id="follow"><output class="mono" id="followOut"></output></label>
+      <p class="note">0% 只借肤色。往右让原片明暗更接近参考图。脸和身体受光不一致时，保留原片明暗。</p>
+     </div>
+
+    </section>
+    <div id="styleLinks"><button class="jump" data-link="parts"><i data-i="scan-face"></i>检查选区与五官<i data-i="chevron-right"></i></button><button class="jump" data-link="guide"><i data-i="clipboard-check"></i>查看像素蛋糕参数<i data-i="chevron-right"></i></button></div>
+   </div>
+   <div id="pane-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+    <section class="panel" id="recipePanel">
+     <div class="row" id="recipeHead"><h2>像素蛋糕</h2><button class="plain mini" data-link="parts" id="goParts"><i data-i="scan"></i>蒙版设置</button></div>
+     <div class="group" id="precision"><button class="on" id="fast">快捷 · 少填数</button><button id="fine">精细 · 含曲线</button></div>
+     <div id="settingBar"></div>
+     <div id="zones" class="group" hidden><button class="on" data-z="0">面部皮肤</button><button data-z="1">身体皮肤</button></div>
+     <div id="recipe"></div>
+     <div id="caution" hidden></div>
+     <button id="verify" class="raised" hidden><i data-i="scan"></i>复核像素蛋糕成片</button>
+    </section>
+   </div>
+  </div>
+  <div class="actions"><button class="primary" id="copy" disabled><i data-i="copy"></i>复制参数</button><button id="pin" disabled title="打开参数对照小窗" class="raised"><i data-i="arrow-up-right"></i>小窗</button><button class="raised" id="save" disabled><i data-i="download"></i>导出</button></div>
+ </aside>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="row title"><h2 id="modalTitle"></h2><button class="plain" id="dismiss" aria-label="关闭"><i data-i="x"></i></button></div><article id="content"></article></dialog>
+<input id="upload" type="file" accept="image/webp,image/jpeg,image/png,.jpg,.jpeg,.png,.webp" multiple hidden>
+<div id="wait" hidden><div class="loading"><div class="spinner"></div><h3 id="status"></h3><span id="substatus">运算只在本机进行</span><progress id="batchProgress" aria-label="整批进度" hidden></progress><button class="raised" id="cancel" hidden>完成本张后停止</button></div></div>
+<div id="toast" role="status" hidden></div>
+<input id="checkFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+<input id="manyFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+<template id="updateTemplate">
+ <section id="updatesPanel" aria-live="polite" aria-atomic="false">
+  <div class="vTop">
+   <svg aria-hidden="true" viewBox="0 0 36 36" width="43" height="43"><use href="#releaseLogo"/></svg>
+   <div><strong>TintLab Studio</strong><small>当前版本　{{TL_VERSION}}　·　正式版</small></div>
+   <span id="updateLatest" hidden>→ <b id="updateVersion"></b></span>
+  </div>
+  <div class="updateResult">
+   <h3 id="updateMessage"></h3><p id="updateHint"></p>
+   <progress max="1" id="updateProgress" hidden></progress>
+   <ul id="updateChanges" hidden></ul>
+  </div>
+  <div class="row updateSourceHead"><label for="updateSource" id="updatePublisher"></label><a id="updatePage" hidden target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">前往 GitHub 下载 ↗</a></div>
+  <input id="updateSource" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="https://github.com/发布者/TintLab">
+  <small id="updateUnbound">只填写你信任的项目地址。检查成功后，本机会尝试记住这个地址。</small>
+  <div class="vControls">
+   <button type="button" class="primary" id="updatePrimary">检查更新</button>
+   <button type="button" class="raised" id="writeUpdate" hidden>选择并替换原文件…</button>
+  </div>
+  <p class="vPrivacy"><svg class="ico" aria-hidden="true"><use href="#s-lock-keyhole"/></svg>仅手动检查或下载更新时连接 GitHub。照片、文件名和调色参数留在本机。</p>
+ </section>
+</template>
+
+<template id="guide">
+ <div class="productInfo"><div><strong>TintLab Studio　{{TL_VERSION}}</strong><small>正式版　·　{{TL_DATE}}</small></div><button type="button" class="raised" id="guideUpdate">检查更新</button></div>
+ <div class="quickGuide">
+  <p>导入照片后，TintLab 会自动计算。觉得效果合适，可以直接复制参数或导出照片。</p>
+  <button data-page="parts"><b>选区与五官</b><span>看皮肤选到哪里，检查眉周、耳朵、眼白、嘴唇和牙齿。</span></button>
+  <button data-page="style"><b>肤色调整</b><span>选风格，微调冷暖、红润、提亮和现场光。</span></button>
+  <button data-page="guide"><b>调色步骤</b><span>按顺序把蒙版、曝光、曲线和可选颜色填进像素蛋糕。</span></button>
+ </div>
+ <details><summary>在手机上放大照片或面板</summary>
+ <p>再点一次当前栏目可收起工具，再点就会恢复。点右边的小箭头能展开面板。向上滑动面板查看下面的设置。点部位名称或缩略图，可以连续切换不同部位查看细节。</p>
+ </details>
+ <details><summary>怎样补选皮肤、擦掉背景？</summary>
+ <p>点「编辑皮肤」，用「智能补选」直接点漏掉的皮肤。误选了窗帘，就用「智能擦除」从窗帘上起笔。两支笔都只跟随笔圈内相连的近似颜色。每次抬笔再点，会重新取色。</p>
+ <p>交界处改用「精细」和小笔圈。遇到逆光或阴影，试试「宽松」或分几笔。皮肤和衣服同色时，用「普通笔」直接补，或用「橡皮」直接擦。默认自动区分面部和身体，也可以指定新增皮肤的分区。珊瑚色是面部，青色是身体。</p>
+ <p>点「边缘检查」看轮廓，底部可换黑底和白底看边缘。黑白蒙版里，白色是选中，灰色是部分选中。再点「边缘检查」回到叠色。检查底色只供查看，导出不带底色。</p>
+ <p>手机双指缩放、移动。电脑用滚轮缩放，按 [ 或 ] 调大小，按住 Alt 临时切换补选和擦除，Ctrl / ⌘ + Z 撤销，加 Shift 重做。松手后更新调色。</p></details>
+ <details><summary>怎样查看全身皮肤？</summary>
+ <p>点照片下方的「蒙版」。默认绿色标出脸和身体上选中的皮肤。手机上会收起下方工具，点栏目可重新展开。左上角可切换全身、面部或身体，切换只影响查看。</p>
+ <p>「筛选后」显示经过亮度范围、通道等处理的皮肤蒙版。点「已减去」检查被保护的部分。点「黑白」可切换当前蒙版的显示方式。</p>
+ <p>有些皮肤已经选中，但颜色自然，会保留原色。「局部偏色」里的「修正范围」只标出这一步处理的位置。</p>
+ <p>如果手脚或其他部位没选全，点「编辑皮肤 → 智能补选」，直接点漏掉的位置。用「智能擦除」去掉误选。导出时选「全身皮肤选区」可保存完整黑白蒙版，选「绿色选区图」可在原图上看皮肤覆盖范围。</p>
+ </details>
+ <details><summary>局部偏色与自然肤色保护</summary>
+ <p>单图模式下，在「选区与五官」向下滑到「局部偏色」。会检查不同位置的光色。保留现场氛围，只对成片且方向一致的偏色做柔和修正。样本太少、彩妆、颜色很接近肤色或可信度低时，可能会跳过。</p>
+ <p>点某一处，切换原图、全身选区、修正范围或效果。薄荷色越亮，局部修正越强。100% 采用建议量，往左减轻，0% 保留这处原来的色光。单处强度只对当前照片有效，重新编辑皮肤选区后会重新检测。批量只继承整体强度。</p>
+ <p>「肤色调整 → 自然肤色保护」默认开启。自然红润的默认设置优先保留已经自然的肤色。想主动提亮或红润，可以移动滑杆、关闭保护或切换风格。参考匹配、通道蒙版和关闭环境色保护时，不自动增加分区校色。</p>
+ <p>想在像素蛋糕里跟做，按「调色步骤」给每个区域单独建软画笔蒙版。位置按画面距左、距顶的比例标出。网页会逐点变化，手填数字只能近似复现。直接导出照片可以保留全部过渡。</p></details>
+ <details><summary>检查眉毛和发际线</summary>
+ <p>点「选区与五官 → 眉周与发际线」。用左右箭头看两边眉毛、额头、鬓角、唇周和下巴。可以切换「选区」和「调色效果」。深色毛发少调，透出来的皮肤跟着脸调。</p>
+ <p>单图模式会根据眉周、发际线和唇周的光色显示「边缘修正」。100% 用建议的修正量，往左调能多保留现场光，0% 关闭额外修正。用像素蛋糕手动调时，可按「调色步骤」里的提示补选。</p></details>
+ <details><summary>检查耳朵、下颌和手指</summary>
+ <p>打开「选区与五官 → 耳朵与下颌」。左右箭头逐处查看，也可以点位置名称直接选。耳周是检查位置，头发遮住的部分应该留空。</p>
+ <p>「面部与身体」默认显示全身皮肤。「耳朵与下颌」里绿色标出筛选后的范围。「自动补选」只标出复查时补上的皮肤。「调色效果」显示现在的颜色。</p>
+ <p>漏选时点「在这里修正」。补耳朵选面部，补手指选身体。用擦除去掉选错的头发或背景。完成后再看一次选区。若选中了但效果很弱，检查亮度范围和蒙版类型。</p>
+ <p>「编辑皮肤」里的珊瑚色代表面部，青色代表身体。按 M 进入或退出画笔。按 L 对照最终蒙版。</p></details>
+ <details><summary>哪些部位会跟着变色？</summary>
+ <p><b>耳朵</b>　随皮肤调色，通常不用另建一层。在像素蛋糕里检查同一块皮肤蒙版，漏掉的地方补上即可。</p>
+ <p><b>眼白</b>　单图下，眼白清晰且偏色与环境光或眼周的色光一致时才调整。默认强度 40%。参考匹配时保留原色。</p>
+ <p><b>嘴唇</b>　常规调色会根据嘴边皮肤的变化协调唇色，默认强度 75%。保留环境色时，嘴唇和皮肤共用一组参数。想保留唇妆，关闭嘴唇开关即可。</p>
+ <p><b>牙齿</b>　只在牙面清晰、受光偏色明确时校色，默认强度 35%，不额外提亮。闭嘴或牙齿本来就自然时会保留原色。</p>
+ <p>显示「保留」表示本张没有单独调这个部位。旁边的小字说明原因。点开可看放大对比。可单独校色时，在放大图下调整强度。改动实时同步到参数和导出结果。</p></details>
+ <details><summary>选风格，保留明暗和环境色</summary>
+ <p>单图先试「自然红润」。希望亮一点可试「白里透红」。喜欢原来的质感，可试「原生质感」。提亮作用于所有皮肤。光影已经合适，就打开「尽量保留原图明暗」。</p>
+ <p>皮肤和背景都染上同一种颜色时，自动保留一部分现场光。默认保留程度为 60%，往左减轻偏色，往右保留更多。不同颜色的灯光混在一起时，可能需要手动选择。</p>
+ <p>「重置参数」恢复当前模式的风格、蒙版设置、五官开关和快捷模式，手工选区会留下。</p></details>
+ <details><summary>怎样只借参考肤色？</summary>
+ <p>选择「参考匹配」，依次导入待调照片和参考图。选「只借肤色」，保持参考明暗为 0%。点击「看脸部 → 参考对比」可对齐两张脸。点「调色效果」可看待调照片的前后变化。</p>
+ <p>想单独提亮背光的脸，试着加一点「脸部补光」。想借用参考图的光影，再调高「参考明暗」。这两个滑杆是网页的调整目标，在像素蛋糕里只填「调色步骤」列出的数值。</p></details>
+ <details><summary>在像素蛋糕里怎么填？</summary>
+ <ol><li>在「选区与五官」底部将蒙版类型设为「标准」。红、绿通道适合网页直接导出，手填时可能有差异。</li>
+ <li>打开「调色步骤」。先用快捷模式，想细调再选精细。打开与网页相同的底图，进入「局部调色 → 所有人」。按提示建立全部皮肤，或分开建立面部和身体两个蒙版。分开做时，避免再叠加全部皮肤。</li>
+ <li>只在步骤里出现「减去」时设置亮度范围。接着按表填写曝光、RGB 总曲线和可选颜色。曲线按输入与输出填，可选颜色选择「相对」。未列出的保持 0。</li>
+ <li>出现「另建蒙版」时，只给指定部位填那一组数。若提示嘴唇跟随皮肤，在同一个皮肤蒙版里添加嘴唇，避开唇缝和牙齿。</li>
+ <li>点「小窗」在旁边对照填写，或复制参数为文本。数值为模拟结果。不同软件的选区、曲线和调色顺序可能有差别，可用「复核像素蛋糕成片」对比。</li></ol></details>
+ <details><summary>怎样设置亮度范围？</summary>
+ <p>打开正在调整的皮肤蒙版，选「编辑蒙版 → 减去 → 亮度范围」。需要时用吸管点一次暗处或亮处，再按网页左、右两对数值填「选择明亮度」。保持反相关闭。</p>
+ <p>减暗部只移动右侧的一对，减亮部只移动左侧的一对。若提示减两次，在同一皮肤组中分别操作。橙色表示减去的部分，绿色曲线越高，调整越强。</p>
+ <p>手机上在「选区与五官」底部查看亮度图。点「微调范围」可以手动固定，换照片、切换分区或亮度策略会解除固定。刻度参照像素蛋糕 8.5 的公开界面，请以实际选区为准。</p></details>
+ <details><summary>导出对比图和批量处理</summary>
+ <p>点「导出 → 前后对比图」。左边是原片，右边是效果。左栏指出最明显的肤色问题，右栏写对应的改动。只改了局部时，直接写部位。没有明显偏色时会如实说明。拖动或缩放时，取色圆点和说明会跟着取景更新。你改写或清空的文字会保留，点「恢复自动说明」可以重新生成。</p>
+ <p>打开「批量」会带入工作区的调色偏好。修改只对本批生效。每张重新识别皮肤、计算参数，不复制手绘选区、固定亮度范围或单处微调。「试调本张」可跳过。</p><p>第一次默认导出原尺寸 JPEG、参数表和逐张 TXT。点「导出内容」可更换。同一页面会记住上次的导出选项。暂停后请先保存本包，再按相同设置继续。</p></details>
+ <details><summary>取样与颜色判断</summary>
+ <p>参考视频《什么颜色的皮肤，算正常？》对相近亮度的肤色分区取样。先看中间调，再对比暗部和亮部。L* 越高越亮，a* 增加偏红，b* 增加偏黄。没有适合所有人的固定数字。</p>
+ <p>常见肤色中，减青趋向暖红，加洋红趋向粉红。减洋红趋向黄绿，加青趋向青蓝。建议在同一区域对照原图和效果。</p>
+ <p>网页按 5 × 5 均色取样，使用 D50 Lab，联合比较亮度范围、曝光、曲线和相对可选颜色。细节可在「分析详情」查看。自动选区和参数均为估计，多人、遮挡、混合灯光时请核对。</p></details>
+ <details><summary>隐私、格式和快捷键</summary>
+ <p>单文件在本地处理，照片不会上传。推荐桌面版 Chrome 或 Edge。自动识别需要 WebAssembly SIMD 与 WebGL 2。不支持时仍可手涂。支持单帧 JPEG、PNG、WebP。使用 8 位 sRGB，预览与蒙版长边最多 1800 像素，原尺寸导出会插值蒙版，不带原始 EXIF。</p>
+ <p>滚轮缩放，拖动平移，F 适应画面。按住空格看原图，L 查看蒙版，M 编辑皮肤。Ctrl / ⌘ + Z 撤销一笔。双击滑杆恢复预设值。</p></details>
+<details><summary>关于 TintLab 与使用许可</summary>
+ <p class="projectCredit"><!-- TL_CREDIT --></p>
+ <p>摄影师可用来修收费客片，无须给成片加署名。衍生软件须在关于页、项目首页和每次发布说明中分别标明使用了 TintLab，并附原项目链接。软件销售、商业集成及收费网站需另获授权。</p>
+ <pre><!-- PROJECT_LICENSE --></pre></details>
+<details><summary>版本与第三方许可</summary><p>TintLab Studio {{TL_VERSION}} · 离线单文件版<br>MediaPipe Tasks Vision 0.10.22-rc.20250304，Selfie Multiclass 256×256 FP32 与 Face Landmarker FP16，Google / MediaPipe Authors，Apache 2.0。Lucide 0.468.0，ISC / MIT。非像素蛋糕官方产品。</p><pre><!-- LUCIDE --><!-- LICENSE --></pre></details>
+</template>
+<!-- ASSETS -->
+<script id="mathCode">
+<!-- FILE:core.js -->
+<!-- FILE:appearance.js -->
+<!-- FILE:scene.js -->
+<!-- FILE:joint.js -->
+<!-- FILE:engine.js -->
+</script>
+<script>
+<!-- FILE:sclera.js -->
+<!-- FILE:mouth.js -->
+<!-- FILE:body-review.js -->
+<!-- FILE:skin-review.js -->
+<!-- FILE:face-detail.js -->
+<!-- FILE:local-color.js -->
+<!-- FILE:matte.js -->
+<!-- FILE:smart-brush.js -->
+<!-- FILE:photo-input.js -->
+<!-- FILE:vision.js -->
+<!-- FILE:export.js -->
+<!-- FILE:compare-notes.js -->
+<!-- FILE:compare-print.js -->
+<!-- FILE:update.js -->
+<!-- FILE:app.js -->
+</script></body></html>

@@ -1,0 +1,38 @@
+name: TintLab release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
+permissions:
+  contents: read
+concurrency:
+  group: tintlab-release
+  cancel-in-progress: false
+jobs:
+  stable:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.repository == 'PengjianWang0923/TintLab')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+      - name: Build for the active repository
+        run: node build.cjs --publish --repo="$GITHUB_REPOSITORY"
+      - name: Offline checks
+        run: node tools/test.cjs
+      - name: Package
+        run: node tools/package.cjs
+      - name: Publish verified assets and update channel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            # Bootstrap the original 1.0.0 publication only. Future releases are manual.
+            [[ "$(node -p 'require("./release.json").version')" == 1.0.0 ]] || exit 0
+            if git show-ref --quiet --verify refs/tags/v1.0.0; then exit 0; fi
+          fi
+          bash tools/release.sh

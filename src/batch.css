@@ -1,0 +1,138 @@
+/* Batch workbench */
+#modal:has(#batchDesk){width:min(958px,96vw);max-width:96vw;max-height:94dvh}
+#modal:has(#batchDesk) .title{z-index:4;padding:13px 21px;line-height:1.5}
+#modal:has(#batchDesk) article{padding:0}
+#batchDesk,#btResults{line-height:1.55;--btline:#393a41;--btgreen:#97e0c9;--btmuted:#aaaab3}
+#batchDesk :is(button,select),#btResults :is(button,select){min-height:35px;font-size:13px}
+#btBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);align-items:stretch}
+#btLeft,#btRight{min-width:0;padding:17px 22px 19px}
+#btLeft{background:#191a1e;border-right:1px solid var(--btline)}
+.btTop,.btRow,.btLine,#btBar,#btActions,#btRefLine{display:flex;align-items:center;gap:10px;justify-content:space-between;min-width:0}
+.btTop strong{color:var(--fg);font-weight:550}
+.btTop>div{display:flex;align-items:center;gap:3px}
+#batchDesk .btTop button{font-size:12px;min-height:30px;padding:4px 7px;gap:4px;color:var(--light)}
+#batchDesk .btTop svg{width:15px;height:15px}
+#batchDesk .btTop #btPick{color:var(--accent)}
+#btViewer{position:relative;margin:10px 0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#101113;border-radius:10px;border:1px solid #313239;height:clamp(226px,36vh,345px);isolation:isolate}
+#btCanvas{display:block;width:100%;height:100%;object-fit:contain}
+#batchDesk.over #btViewer,#btViewer:has(#btEmpty:not([hidden])){border:1px dashed #52535a;background:#151619}
+#batchDesk.over #btViewer,#btViewer:has(#btEmpty:hover){border-color:var(--accent)}
+#btEmpty{position:absolute;inset:0;border-radius:10px;background:transparent;flex-direction:column;color:var(--fg)}
+#btEmpty svg.ico{color:var(--accent);height:28px;width:28px;margin-bottom:6px;stroke-width:1.45}
+#btEmpty small,#btBar small,#btRefLine small,.btHint,#btInfo,#btResults small,#btSaveHint{color:var(--btmuted);font-size:12px}
+#btBadge,#btBusy{position:absolute;padding:5px 9px;top:10px;left:10px;border-radius:6px;color:#fff;background:#131416d9;font-size:12px}
+#btBusy{inset:0;display:flex;justify-content:center;align-items:center;background:#0f1013c9;border-radius:0;gap:10px}
+#btBusy::before{content:"";width:14px;height:14px;border-radius:100%;border:2px solid #ffffff37;border-top-color:var(--accent);animation:btSpin .92s linear infinite}
+@keyframes btSpin{to{transform:rotate(360deg)}}
+#btFilm{position:relative}
+#btNav{gap:5px}
+#btNames{flex:1;min-width:0;justify-content:space-between}
+#btNames span,#btRefTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#btNames span{font-variant-numeric:tabular-nums}
+#btList{position:absolute;bottom:100%;left:0;right:0;max-height:min(272px,34vh);background:#26272d;border-radius:10px;border:1px solid #46474e;box-shadow:0 9px 23px #0007;z-index:1;overflow:auto;padding:5px}
+#btList button{width:100%;display:block;text-align:left;padding:8px 9px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#btList button[aria-current=true]{background:#44342f;color:var(--accent)}
+#btActions{margin-top:10px}
+#btActions button{flex:1;border:1px solid #404146;padding:7px}
+#btActions #btTry{background:#2c2d32}
+#btActions #btTry:hover{background:#383940}
+#btInfo{margin-top:12px;overflow-wrap:anywhere;min-height:32px}
+#btInfo.btWarning{color:var(--accent)}
+#batchDesk #asPair,#batchDesk #btLast{color:var(--accent);font-size:12px;padding:3px 6px;min-height:30px;margin-top:6px}
+#btOrigin{color:var(--btgreen);display:flex;align-items:center;gap:8px}
+#btOrigin::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+#btMode{margin:10px 0 13px}
+.btGroup{display:flex;align-items:stretch;gap:2px;border:1px solid var(--btline);background:#16171b;border-radius:10px;padding:3px;min-width:0}
+.btGroup button{flex:1;background:transparent;border-radius:7px;min-width:0;white-space:nowrap;padding:5px 2px;color:var(--btmuted)}
+.btGroup button[aria-pressed=true]{background:#35363d;color:#faf8f6;font-weight:550}
+#btMode button[aria-pressed=true]{color:var(--accent)}
+#btRefLine{padding:0 2px 11px}
+#btRefLine>div{flex:1;min-width:0}
+#btRefThumb{width:40px;height:40px;object-fit:cover;border-radius:6px}
+#btRefLine button{padding:5px 12px}
+#btTabs .btGroup{background:none;border:none;border-radius:0;border-bottom:1px solid var(--btline);padding:0;gap:20px}
+#btTabs button{border-radius:0;text-align:left;flex:none;padding:6px 2px 9px;border-bottom:2px solid transparent}
+#btTabs button[aria-pressed=true]{color:var(--accent);background:none;border-color:var(--accent)}
+#btPanel{margin-top:14px}
+#btPanel .btGroup{margin-bottom:10px}
+#btPanel .btGroup button[aria-pressed=true]{color:var(--accent);background:#45332e}
+.btSlider{display:grid;grid-template-columns:92px 1fr 54px;align-items:center;gap:10px;min-height:37px;line-height:1.2;min-width:0}
+.btControls{margin:4px 0 6px}
+.btSlider output{font:13px/1.2 var(--mono);text-align:right;color:#f8ede7}
+#btPanel input[type=range]{height:32px}
+.btLine{min-height:39px}
+.btLine select{padding:5px 10px;max-width:66%}
+.btLine.btToggle{cursor:pointer}
+.btDivider{height:1px;background:var(--btline);margin:10px 0}
+#btPanel .btHint{margin:9px 0 0;line-height:1.5}
+.btFeature{display:flex;align-items:center;gap:15px}
+.btFeature .btLine{width:100px;flex:none}
+.btFeature .btSlider{flex:1;grid-template-columns:1fr 45px}
+.btFeature .btSlider>span{display:none}
+.btFeature>span{margin-left:auto;font-size:12px;color:var(--btmuted)}
+#btPanel .muted{opacity:.55}
+.btExtras{margin:14px 0 10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btExtra{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:34px}
+.btExtra input{width:16px;height:16px;accent-color:var(--accent);margin:0;cursor:pointer}
+.btExtras .btExtra{background:#26272d;border:1px solid #393a40;padding:9px 10px;border-radius:8px;min-height:43px}
+.btExtras .btExtra:has(input:checked){border-color:#6f5044;background:#392d29;color:#ffcbaf}
+.btPrint{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px}
+.btPrint select{padding:5px;min-width:0}
+#btBar{padding:14px 21px;position:sticky;bottom:0;z-index:3;background:#212227;border-top:1px solid var(--btline)}
+#btBar>div{flex:1;min-width:0}
+#btBar small{display:block}
+#btBar #btOutputLink{background:none;width:100%;display:block;text-align:left;padding:1px 0;color:var(--fg);min-height:25px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#btOutputLink:after{content:"  ›";color:var(--accent)}
+#btBar #runBatch{width:auto;min-width:181px;flex:none;margin:0;height:44px;font-size:14px;padding:10px 22px}
+#batchProgress{width:100%;display:block;margin:20px auto 5px;height:6px;accent-color:var(--accent);border-radius:5px;overflow:hidden}
+#wait:has(#batchProgress:not([hidden])) .loading{width:min(390px,93vw)}
+#wait #substatus{overflow-wrap:anywhere}
+.btMetrics{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:15px 4px;border-radius:11px;background:#17181c}
+.btMetrics div{text-align:center}
+.btMetrics strong{display:block;font:500 24px/1.4 var(--mono);color:var(--fg)}
+.btMetrics div:first-child strong{color:var(--btgreen)}
+#btResults #summaryBar{margin:14px 0 0;color:#d2d2d9}
+#btResults #downloadPack{margin:9px 0 5px;min-height:43px}
+#btSaveHint{margin:3px 0}
+#btResults .btTop{margin:17px 0 7px}
+#btResults select{padding:5px 7px}
+#batchReport>div{display:flex;flex-direction:column;gap:3px;border-top:1px solid #ffffff14;padding:9px 3px;line-height:1.45}
+#batchReport strong{font-weight:500;color:#e5e6ea}
+#batchReport span{color:var(--btgreen)}
+#batchReport .check span{color:#d8c5b7}
+#batchReport :is(.skip,.partial) span{color:var(--accent)}
+#btResults .btRow{margin:13px 0}
+#btResults .btRow button{flex:1;margin:0;padding:8px 5px}
+#btResultMeta{white-space:pre-line;font-size:12px;overflow-wrap:anywhere;line-height:1.85;padding:6px 0}
+@media(max-width:760px){
+ #modal:has(#batchDesk){width:96vw;max-height:95dvh}
+ #modal:has(#batchDesk) .title{padding:7px 13px}
+ #btBody{display:block}
+ #btLeft,#btRight{padding:10px 14px 13px}
+ #btLeft{border:none;border-bottom:1px solid var(--btline)}
+ #btViewer{height:clamp(155px,26dvh,235px);margin:7px 0}
+ #btViewer:has(#btEmpty:not([hidden])){height:104px}
+ #btEmpty{gap:2px}#btEmpty svg.ico{width:21px;height:21px}
+ #btInfo{min-height:0;margin-top:7px}
+ #btBar{padding:10px 12px;gap:7px}
+ #btBar #runBatch{min-width:0;height:40px;font-size:13px;padding:8px 13px}
+ #btBar small{font-size:11px}#btBar #btOutputLink{font-size:12px}
+ #btPanel{margin-top:10px}
+ .btSlider{grid-template-columns:79px 1fr 45px}
+ .btExtras{gap:6px}
+ .btExtras .btExtra{padding:7px 6px;gap:6px;font-size:12px}
+ #btMode{margin:8px 0 5px}
+ #btNav{gap:2px}
+ #btFilm #btNav button{min-height:33px}
+ #btResults .btMetrics small{font-size:11px}
+ #modal:has(#btResults) article{padding:12px}
+ #btResults select,#btResults button{font-size:12px}
+}
+@media(max-width:365px){
+ #batchDesk .btTop button{padding-inline:4px;font-size:11px}
+ #batchDesk .btTop>div{gap:0}
+ .btExtras .btExtra{font-size:11px}
+ #btBar #runBatch svg{display:none}
+ #btBar small{line-height:1.25}
+ #batchDesk #btReset{font-size:11px;padding:2px}#btOrigin{font-size:12px;gap:5px}
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 85" width="332" height="85" role="img" aria-label="TintLab Studio">
+ <rect width="332" height="85" rx="20" fill="#1a1b1e"/>
+ <g transform="translate(18 16) scale(1.46)">
+  <circle cx="18" cy="18" r="17" fill="#ffdab7"/>
+  <path d="M6 6A17 17 0 0 0 6 30L18 18Z" fill="#f39a7d"/>
+  <path d="M6 30A17 17 0 0 0 30 30L18 18Z" fill="#b5534a"/>
+  <circle cx="18" cy="18" r="7.75" fill="#191a1e"/><circle cx="28" cy="8" r="3.4" fill="#fff4e1"/>
+ </g>
+ <text x="81" y="55" fill="#f6f4ef" font-size="37" font-family="Arial,sans-serif" font-weight="700" letter-spacing="-1.7">TintLab</text>
+ <text x="217" y="51" fill="#ffc2a2" font-size="16" letter-spacing="3" font-family="Arial,sans-serif" font-weight="600">STUDIO</text>
+</svg>

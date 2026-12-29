@@ -1,0 +1,63 @@
+/* Version button stays beside the wordmark. The guide remains available on
+   compact workspaces where the editing toolbar takes priority. */
+header .brand #checkUpdates{display:inline-flex;letter-spacing:.2px;align-items:center;gap:6px;padding:6px 9px;min-height:30px;color:#ffd1b9;border-color:#674738;background:#392922;font-size:11px}
+#checkUpdates .ico{width:13px;height:13px;stroke-width:2}
+#checkUpdates em{font:500 12px/1.2 system-ui,sans-serif}
+header .brand #checkUpdates:hover{background:#573729;border-color:#99624c}
+#modal:has(#updatesPanel){width:min(456px,94vw)}
+#updatesPanel{display:grid;gap:10px;line-height:1.6}
+.vTop,.productInfo{display:flex;align-items:center;gap:12px}
+.vTop{margin:1px 0 8px}
+.vTop strong{font:650 19px/1.3 "Segoe UI",Arial,sans-serif;letter-spacing:-.55px;color:var(--fg)}
+.vTop small,.productInfo small{display:block;font-size:12px;line-height:1.6;color:#b4b6bc;margin-top:2px}
+#updateLatest{margin-left:auto;color:var(--accent)}
+#updateLatest b{font:600 14px var(--mono);color:inherit}
+.updateResult{border-radius:12px;background:#151618;padding:15px 16px;border:1px solid #34353a;margin-bottom:6px}
+.updateResult h3{margin:0 0 4px;font-size:15px}
+#updatesPanel[data-tone="ok"] h3{color:var(--mint)}
+#updatesPanel[data-tone="ready"] h3{color:var(--accent)}
+#updatesPanel[data-tone="error"] h3{color:#ffad90}
+#updateHint{margin:0;font-size:13px;color:#c0c1c7;overflow-wrap:anywhere}
+#updateChanges{padding-left:18px;margin:10px 0 0;border-top:1px solid #343538;padding-top:10px;overflow-wrap:anywhere}
+#updateChanges li+li{margin-top:5px}
+#updateProgress{margin:12px 0 2px;width:100%;height:6px;accent-color:var(--accent);display:block}
+#updatePublisher{font-weight:550}
+#updatePage{color:var(--accent);text-decoration:none;font-size:12px}
+#updatePage:hover,#updatePage:focus-visible{text-decoration:underline}
+#updateSource{color:var(--fg);font:13px/1.5 var(--mono);letter-spacing:-.2px;border:1px solid #42434a;border-radius:8px;background:#121314;padding:10px 12px;min-width:0;width:100%;scrollbar-width:thin}
+#updateSource:read-only{background:none;color:#b4b4bb;border:0;padding:0;overflow:hidden;text-overflow:ellipsis}
+#updateSource:focus{outline:1px solid var(--accent)}
+#updateUnbound{font-size:12px;margin-top:-2px}
+.vControls{display:flex;gap:8px;margin:7px 0 1px;flex-wrap:wrap}
+.vControls button{min-height:42px;flex:auto;font-size:14px}
+p.vPrivacy{display:flex;gap:7px;align-items:baseline;font-size:12px;line-height:1.6;color:#aaaeb6;margin:0}
+.vPrivacy .ico{width:13px;height:13px;transform:translateY(2px)}
+.productInfo{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}
+.productInfo strong{color:var(--fg);font-size:14px}
+.productInfo button{min-height:36px}
+.projectCredit{overflow-wrap:anywhere;color:var(--accent);font-weight:600}
+@media(max-width:1120px){
+ #checkUpdates em{display:none}
+ header .brand #checkUpdates{padding:4px 6px;gap:4px}
+}
+@media(max-width:740px){
+ .hasPhoto header .brand #checkUpdates{display:none}
+ #modal:has(#updatesPanel) article{padding:17px}
+ #updateSource{font-size:14px}
+}
+@media(max-width:420px){
+ header .brand #checkUpdates{font-size:10px;padding:4px 5px}
+ .brand{gap:6px;font-size:20px}
+ .brand .logo{width:28px}
+}
+@media(max-width:365px){
+ header .brand #checkUpdates{font-size:0;gap:0;min-width:29px}
+ .productInfo strong{font-size:12px}
+ .productInfo button{font-size:12px;padding-inline:8px}
+}
+@media(max-width:330px){
+ header .brand #checkUpdates{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}

@@ -1,0 +1,6 @@
+* text=auto eol=lf
+runtime/*.bin binary
+*.zip binary
+*.webp binary
+*.png binary
+*.jpg binary

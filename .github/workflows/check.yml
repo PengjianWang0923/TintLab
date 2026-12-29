@@ -1,0 +1,24 @@
+name: TintLab checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Rebuild, test and verify the updater
+        run: |
+          node build.cjs --repo="$GITHUB_REPOSITORY"
+          node tools/test.cjs
+          node tools/package.cjs
+          cd dist/package
+          sha256sum -c SHA256SUMS.txt
+          unzip -t *.zip

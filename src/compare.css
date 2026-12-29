@@ -1,0 +1,68 @@
+/* The export editor is independent of the working canvas. */
+#modal:has(#printEditor){width:min(1320px,96vw);max-width:96vw;max-height:94dvh;background:#1b1c20}
+#modal:has(#printEditor) article{padding:0}
+#printEditor{display:grid;grid-template-columns:minmax(0,1fr) 308px;line-height:1.4}
+.printStage{min-width:0;display:flex;flex-direction:column;padding:22px 22px 10px;background:#101113;justify-content:center}
+#printMat{flex:1;display:grid;place-items:center;min-height:0}
+#printView{display:block;max-height:calc(94dvh - 206px);max-width:100%;width:auto;height:auto;box-shadow:0 12px 32px #0004}
+#printView.movable{touch-action:none;cursor:grab}
+#printView.movable:active{cursor:grabbing}
+.printHint{display:flex;justify-content:space-between;gap:5px;align-items:center;margin-top:10px;font-size:12px;color:#a8a9af}
+.printHint button{padding:5px;color:#cfced3}
+#printTools{display:flex;flex-direction:column;gap:12px;padding:19px 20px 20px;min-width:0;border-left:1px solid var(--line)}
+.printRow,.printCrop{display:flex;align-items:center;gap:8px}
+.printRow>span{width:43px}
+.printRow .group{flex:1}
+.printRow .group button{font-size:13px;padding:5px 7px}
+.paperDot,.inkDot{width:12px;height:12px;border-radius:50%;border:1px solid #aaa9;background:#f6f4ee}
+.inkDot{background:#1c1c1c}
+#printTools .check{display:flex;align-items:center;font-size:13px;gap:7px;color:#d5d4d7}
+.printCrop{margin-block:-4px 0}
+.printCrop button{padding:5px 3px}
+#printScale{font-size:12px;font-variant-numeric:tabular-nums;width:35px;text-align:right}
+#printZoom{min-width:0;flex:1;--track:#5a5b61;accent-color:var(--accent)}
+.printEditTitle{padding-top:12px;border-top:1px solid var(--line);color:var(--fg)}
+.printCopyHint{display:block;color:#b8b9c2;line-height:1.5;font-size:12px;margin-top:-4px}
+.printEditTitle button{padding:0;color:var(--accent)}
+.printText{font-size:12px;color:#b1b2ba;display:block}
+.printText textarea{display:block;resize:none;padding:8px 10px;font:14px/1.48 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;margin-top:5px;color:#ecebed;background:#131417;border-color:#3a3b40}
+.printText textarea:focus{outline:1px solid var(--accent);outline-offset:1px}
+.printFooter{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:14px 20px;border-top:1px solid var(--line)}
+#printBack{margin-right:auto;padding:8px 0}
+#printSave{padding:11px 24px}
+#printDimensions{font:12px var(--mono);color:var(--sub)}
+#printFmt{padding:8px}
+#printEditor.expanded{display:block}
+#printEditor.expanded #printTools,#printEditor.expanded .printFooter{display:none}
+#printEditor.expanded #printView{max-height:calc(94dvh - 148px)}
+#modal:has(#printEditor.expanded){width:96vw}
+#printFile{border-color:#715346;background:linear-gradient(110deg,#362b26,#28282c 78%)}
+#printFile:hover{background:#3b322f}
+@media(max-width:900px){
+ #modal:has(#printEditor){width:min(660px,96vw)}
+ #modal:has(#printEditor) .title{padding:9px 12px 9px 16px}
+ #printEditor{display:flex;flex-direction:column}
+ .printStage{padding:13px 13px 3px}
+ #printView{max-height:43dvh}
+ #printTools{gap:10px;padding:13px 16px;border:0}
+ .printHint{font-size:11px;margin-top:5px}
+ .printHint button{font-size:11px}
+ .printText textarea{font-size:16px}
+ .printFooter{position:sticky;bottom:0;background:#1e1f23;gap:7px;padding:10px 14px;z-index:2}
+ #printSave{padding:10px 14px}
+ #printDimensions{font-size:11px}
+ .printRow .group button{padding:7px 5px}
+ #printEditor.expanded #printView{max-height:calc(94dvh - 120px)}
+}
+@media(max-width:490px){#printDimensions{display:none}#printSave{padding-inline:12px}.printFooter{padding-inline:11px}#printBack{gap:3px}}
+#printEditor.expanded #printMat{display:block;overflow:auto;overscroll-behavior:contain;max-height:calc(94dvh - 151px)}
+#printEditor.expanded #printView{width:min(1800px,max(125%,860px));max-width:none;max-height:none;touch-action:pan-x pan-y;cursor:grab;margin:auto}
+#printEditor.expanded.portrait #printView{width:min(1200px,max(94%,620px))}
+#printEditor.expanded #printView:active{cursor:grabbing}
+#printEditor .printStage{min-height:0}
+#printZoom{--track:linear-gradient(90deg,#e2a186,#726862)}
+#printEditor .printText textarea{scrollbar-width:thin}
+#printEditor .printText textarea:focus{outline-offset:1px}
+@media(min-width:901px){#printEditor:not(.expanded) .printFooter{position:sticky;bottom:0;background:#1b1c20;z-index:1}}
+@media(max-height:775px) and (min-width:901px){#printTools{gap:8px;padding-block:14px}.printFooter{padding-block:10px}}
+@media(max-width:490px){.batchOpt .row:has(#format){flex-direction:column;align-items:stretch}#format{min-width:0;max-width:100%}}
